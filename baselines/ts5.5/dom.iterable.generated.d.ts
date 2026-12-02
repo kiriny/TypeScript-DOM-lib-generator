@@ -365,7 +365,7 @@ interface SVGNumberList {
 }
 
 interface SVGPointList {
-    [Symbol.iterator](): IterableIterator<DOMPoint>;
+    [Symbol.iterator](): IterableIterator<SVGPoint>;
 }
 
 interface SVGStringList {
@@ -378,6 +378,10 @@ interface SVGTransformList {
 
 interface SourceBufferList {
     [Symbol.iterator](): IterableIterator<SourceBuffer>;
+}
+
+interface SpeechGrammarList {
+    [Symbol.iterator](): IterableIterator<SpeechGrammar>;
 }
 
 interface SpeechRecognitionResult {

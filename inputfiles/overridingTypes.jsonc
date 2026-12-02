@@ -124,6 +124,19 @@
                     }
                 }
             },
+            "SchedulerPostTaskCallback": {
+                "typeParameters": [
+                    {
+                        "name": "T",
+                        "default": "any"
+                    }
+                ],
+                "signature": {
+                    "0": {
+                        "overrideType": "T | PromiseLike<T>"
+                    }
+                }
+            },
             "UnderlyingSourceStartCallback": {
                 "typeParameters": [
                     {
@@ -937,6 +950,47 @@
                     }
                 }
             },
+            "Performance": {
+                "methods": {
+                    "method": {
+                        // https://github.com/microsoft/TypeScript/issues/33866
+                        "getEntriesByName": {
+                            "additionalSignatures": [
+                                "getEntriesByName(name: string, type: \"mark\"): PerformanceMark[]",
+                                "getEntriesByName(name: string, type: \"measure\"): PerformanceMeasure[]",
+                                "getEntriesByName(name: string, type: \"resource\"): PerformanceResourceTiming[]"
+                            ]
+                        },
+                        "getEntriesByType": {
+                            "additionalSignatures": [
+                                "getEntriesByType(type: \"mark\"): PerformanceMark[]",
+                                "getEntriesByType(type: \"measure\"): PerformanceMeasure[]",
+                                "getEntriesByType(type: \"resource\"): PerformanceResourceTiming[]"
+                            ]
+                        }
+                    }
+                }
+            },
+            "PerformanceObserverEntryList": {
+                "methods": {
+                    "method": {
+                        "getEntriesByName": {
+                            "additionalSignatures": [
+                                "getEntriesByName(name: string, type: \"mark\"): PerformanceMark[]",
+                                "getEntriesByName(name: string, type: \"measure\"): PerformanceMeasure[]",
+                                "getEntriesByName(name: string, type: \"resource\"): PerformanceResourceTiming[]"
+                            ]
+                        },
+                        "getEntriesByType": {
+                            "additionalSignatures": [
+                                "getEntriesByType(type: \"mark\"): PerformanceMark[]",
+                                "getEntriesByType(type: \"measure\"): PerformanceMeasure[]",
+                                "getEntriesByType(type: \"resource\"): PerformanceResourceTiming[]"
+                            ]
+                        }
+                    }
+                }
+            },
             "HTMLCanvasElement": {
                 "methods": {
                     "method": {
@@ -945,7 +999,8 @@
                                 "getContext(contextId: \"2d\", options?: CanvasRenderingContext2DSettings): CanvasRenderingContext2D | null",
                                 "getContext(contextId: \"bitmaprenderer\", options?: ImageBitmapRenderingContextSettings): ImageBitmapRenderingContext | null",
                                 "getContext(contextId: \"webgl\", options?: WebGLContextAttributes): WebGLRenderingContext | null",
-                                "getContext(contextId: \"webgl2\", options?: WebGLContextAttributes): WebGL2RenderingContext | null"
+                                "getContext(contextId: \"webgl2\", options?: WebGLContextAttributes): WebGL2RenderingContext | null",
+                                "getContext(contextId: \"webgpu\"): GPUCanvasContext | null"
                             ]
                         },
                         "toBlob": {
@@ -985,7 +1040,8 @@
                                 "getContext(contextId: \"2d\", options?: any): OffscreenCanvasRenderingContext2D | null",
                                 "getContext(contextId: \"bitmaprenderer\", options?: any): ImageBitmapRenderingContext | null",
                                 "getContext(contextId: \"webgl\", options?: any): WebGLRenderingContext | null",
-                                "getContext(contextId: \"webgl2\", options?: any): WebGL2RenderingContext | null"
+                                "getContext(contextId: \"webgl2\", options?: any): WebGL2RenderingContext | null",
+                                "getContext(contextId: \"webgpu\"): GPUCanvasContext | null"
                             ]
                         }
                     }
@@ -1889,6 +1945,31 @@
                     ]
                 }
             },
+            "Scheduler": {
+                "methods": {
+                    "method": {
+                        "postTask": {
+                            "signature": {
+                                "0": {
+                                    "typeParameters": [
+                                        {
+                                            "name": "T",
+                                            "default": "any"
+                                        }
+                                    ],
+                                    "param": [
+                                        {
+                                            "name": "callback",
+                                            "overrideType": "SchedulerPostTaskCallback<T>"
+                                        }
+                                    ],
+                                    "overrideType": "Promise<T>"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
             "MessagePort": {
                 "methods": {
                     "method": {
@@ -2747,6 +2828,46 @@
                     }
                 }
             },
+            // Shared memories (threads proposal) return SharedArrayBuffer in Firefox and Chrome,
+            // expressed as ArrayBufferLike to stay pre-ES2017 friendly
+            // https://webassembly.github.io/threads/js-api/index.html#dom-memory-memory
+            "Memory": {
+                "name": "Memory",
+                "typeParameters": [
+                    {
+                        "name": "TArrayBuffer",
+                        "extends": "ArrayBufferLike",
+                        "default": "ArrayBufferLike"
+                    }
+                ],
+                "constructor": {
+                    "overrideSignatures": [
+                        "new(descriptor: MemoryDescriptor & { shared?: false }): Memory<ArrayBuffer>",
+                        "new(descriptor: MemoryDescriptor): Memory<ArrayBufferLike>"
+                    ]
+                },
+                "properties": {
+                    "property": {
+                        "buffer": {
+                            "overrideType": "TArrayBuffer"
+                        }
+                    }
+                },
+                "methods": {
+                    "method": {
+                        "toFixedLengthBuffer": {
+                            "overrideSignatures": [
+                                "toFixedLengthBuffer(): TArrayBuffer"
+                            ]
+                        },
+                        "toResizableBuffer": {
+                            "overrideSignatures": [
+                                "toResizableBuffer(): TArrayBuffer"
+                            ]
+                        }
+                    }
+                }
+            },
 
             // https://github.com/w3c/media-source/pull/282, but not supported anywhere yet
             "MediaSource": {
@@ -2923,13 +3044,13 @@
             "BaseKeyframe": {
                 "name": "Keyframe",
                 "overrideIndexSignatures": [
-                    "[property: string]: string | number | null | undefined"
+                    "[property: string]: string | number | CSSStyleValue | null | undefined"
                 ]
             },
             "BasePropertyIndexedKeyframe": {
                 "name": "PropertyIndexedKeyframes",
                 "overrideIndexSignatures": [
-                    "[property: string]: string | string[] | number | null | (number | null)[] | undefined"
+                    "[property: string]: string | string[] | number | CSSStyleValue | CSSStyleValue[] | null | (number | null)[] | undefined"
                 ]
             },
             "BaseComputedKeyframe": {
